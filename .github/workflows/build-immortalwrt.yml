@@ -130,11 +130,12 @@ jobs:
           test -d "$MTK_WIFI_PATCH_DIR"
           cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/100-fix-dot11-sae-header-include.patch" "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
           grep -q '^+#if defined(DOT11_SAE_SUPPORT) || defined(SUPP_SAE_SUPPORT)$' "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
-          echo "Installed SAE fix in the driver's active PATCH_DIR: $MTK_WIFI_PATCH_DIR"
+          cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/110-fix-routing-tab-optional-guard.patch" "$MTK_WIFI_PATCH_DIR/043-fix-routing-tab-optional-guard.patch"
+          grep -q '^+#ifdef ROUTING_TAB_SUPPORT$' "$MTK_WIFI_PATCH_DIR/043-fix-routing-tab-optional-guard.patch"
+          echo "Installed MTK SAE and optional routing-table compatibility patches in $MTK_WIFI_PATCH_DIR"
       - name: Verify USB modem utility package definitions
         run: |
-          set -euo pipefail
-          cd immortalwrt
+          set -euo pipefail          cd immortalwrt
           # usb-modeswitch is provided by the pinned ImmortalWrt source (package name differs from directory name).
           test -s package/utils/usbmode/Makefile
           grep -q '^define Package/usb-modeswitch$' package/utils/usbmode/Makefile
