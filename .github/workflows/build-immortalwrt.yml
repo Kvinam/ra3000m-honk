@@ -119,21 +119,18 @@ jobs:
           ./scripts/feeds install -a
           ./scripts/feeds install -p honkfeed honk luci-app-honk luci-lib-daeuniverse vmlinux-btf-builtin
 
-      - name: Patch MTK Wi-Fi SAE header guard
+      - name: Install MTK Wi-Fi SAE source patch
         run: |
           set -euo pipefail
           cd immortalwrt
-          MTK_WIFI_MAKEFILE="$(find feeds -type f -path '*/drivers/mt_wifi/Makefile' -print -quit)"
-          if [[ -z "$MTK_WIFI_MAKEFILE" ]]; then
-            echo "::error::Unable to locate the pinned MTK mt_wifi package."
-            exit 1
-          fi
-          MTK_WIFI_PACKAGE="$(dirname "$MTK_WIFI_MAKEFILE")"
-          mkdir -p "$MTK_WIFI_PACKAGE/patches"
-          cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/100-fix-dot11-sae-header-include.patch" "$MTK_WIFI_PACKAGE/patches/100-fix-dot11-sae-header-include.patch"
-          echo "Applied source patch to $MTK_WIFI_PACKAGE/patches"
-          grep -q '^#if defined(DOT11_SAE_SUPPORT) || defined(SUPP_SAE_SUPPORT)$' "$MTK_WIFI_PACKAGE/patches/100-fix-dot11-sae-header-include.patch"
-
+          MTK_WIFI_PACKAGE="package/mtk/drivers/mt_wifi"
+          MTK_WIFI_PATCH_DIR="$MTK_WIFI_PACKAGE/patches-7673"
+          test -s "$MTK_WIFI_PACKAGE/Makefile"
+          grep -q '^PATCH_DIR:=patches-7673$' "$MTK_WIFI_PACKAGE/Makefile"
+          test -d "$MTK_WIFI_PATCH_DIR"
+          cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/100-fix-dot11-sae-header-include.patch" "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
+          grep -q '^+#if defined(DOT11_SAE_SUPPORT) || defined(SUPP_SAE_SUPPORT)$' "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
+          echo "Installed SAE fix in the driver's active PATCH_DIR: $MTK_WIFI_PATCH_DIR"
       - name: Verify USB modem utility package definitions
         run: |
           set -euo pipefail
