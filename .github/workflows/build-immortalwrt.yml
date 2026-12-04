@@ -132,7 +132,9 @@ jobs:
           test -d "$MTK_WIFI_PATCH_DIR"
           cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/100-fix-dot11-sae-header-include.patch" "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
           grep -q '^+#if defined(DOT11_SAE_SUPPORT) || defined(SUPP_SAE_SUPPORT)$' "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
-          echo "Installed MTK SAE header compatibility patch in $MTK_WIFI_PATCH_DIR"
+          cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/101-fix-channel-list-oid-header-visibility.patch" "$MTK_WIFI_PATCH_DIR/043-fix-channel-list-oid-header-visibility.patch"
+          grep -q '^+#include "oid.h"$' "$MTK_WIFI_PATCH_DIR/043-fix-channel-list-oid-header-visibility.patch"
+          echo "Installed MTK SAE and channel-list OID header compatibility patches in $MTK_WIFI_PATCH_DIR"
 
       - name: Verify USB modem utility package definitions
         run: |
