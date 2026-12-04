@@ -130,9 +130,8 @@ jobs:
           test -d "$MTK_WIFI_PATCH_DIR"
           cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/100-fix-dot11-sae-header-include.patch" "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
           grep -q '^+#if defined(DOT11_SAE_SUPPORT) || defined(SUPP_SAE_SUPPORT)$' "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
-          cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/110-fix-routing-tab-optional-guard.patch" "$MTK_WIFI_PATCH_DIR/043-fix-routing-tab-optional-guard.patch"
-          grep -q '^+#ifdef ROUTING_TAB_SUPPORT$' "$MTK_WIFI_PATCH_DIR/043-fix-routing-tab-optional-guard.patch"
-          echo "Installed MTK SAE and optional routing-table compatibility patches in $MTK_WIFI_PATCH_DIR"
+          echo "Installed MTK SAE header compatibility patch in $MTK_WIFI_PATCH_DIR"
+
       - name: Verify USB modem utility package definitions
         run: |
           set -euo pipefail
@@ -206,16 +205,17 @@ jobs:
           echo 'CONFIG_IPV6=y' >> .config
 
           for setting in CONFIG_MTK_MT_WIFI_DRIVER_VERSION_7673=y \
-            CONFIG_MTK_MT_WIFI_MT7981_20260601=y \
+            CONFIG_MTK_MT_WIFI_MT7981_20250408=y \
+            CONFIG_MTK_WDS_SUPPORT=y \
             CONFIG_MTK_WPA3_SUPPORT=y \
             CONFIG_MTK_WIFI_EAP_FEATURE=y \
             CONFIG_MTK_MGMT_TXPWR_CTRL=y \
-            CONFIG_MTK_TXD_MGMT_TXPWR_CTRL=y \
             CONFIG_MTK_DOT11R_FT_SUPPORT=y; do
             symbol="${setting%%=*}"
             sed -i "/^${symbol}=/d" .config
             echo "$setting" >> .config
           done
+
 
           # Honk requires full debug info, BTF and its TC/eBPF kernel options.
           sed -i -e '/^CONFIG_KERNEL_DEBUG_INFO=/d' -e '/^# CONFIG_KERNEL_DEBUG_INFO is not set$/d' -e '/^CONFIG_KERNEL_DEBUG_INFO_BTF=/d' -e '/^# CONFIG_KERNEL_DEBUG_INFO_BTF is not set$/d' -e '/^CONFIG_KERNEL_DEBUG_INFO_REDUCED=/d' -e '/^# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set$/d' .config
@@ -260,7 +260,12 @@ jobs:
           echo "--- Argon theme ---"
           grep -E '^CONFIG_PACKAGE_luci-theme-argon=y$' .config
           echo "--- HNAT and MTK Wi-Fi ---"
-          grep -E '^CONFIG_(PACKAGE_(kmod-mediatek_hnat|luci-app-turboacc-mtk|kmod-mt_wifi)|MTK_MT_WIFI_DRIVER_VERSION_7673|MTK_MT_WIFI_MT7981_20260601)=' .config
+          grep -E '^CONFIG_(PACKAGE_(kmod-mediatek_hnat|luci-app-turboacc-mtk|kmod-mt_wifi)|MTK_MT_WIFI_DRIVER_VERSION_7673|MTK_MT_WIFI_MT7981_20250408)=' .config
+          grep -q '^CONFIG_MTK_WDS_SUPPORT=y$' .config || {
+            echo "::error::MTK WDS support must be enabled to match the verified RAX3000M build configuration."
+            exit 1
+          }
+          echo "MTK WDS support: enabled"
           grep -q '^CONFIG_MTK_DOT11K_RRM_SUPPORT=y$' .config || {
             echo "::error::MTK 802.11k RRM support must be enabled for the pinned mt_wifi 7.6.7.3 driver."
             exit 1
@@ -276,13 +281,18 @@ jobs:
             exit 1
           }
           echo "MTK WPA3/SAE support: enabled"
-          for symbol in CONFIG_MTK_WIFI_EAP_FEATURE CONFIG_MTK_MGMT_TXPWR_CTRL CONFIG_MTK_TXD_MGMT_TXPWR_CTRL; do
+          for symbol in CONFIG_MTK_WIFI_EAP_FEATURE CONFIG_MTK_MGMT_TXPWR_CTRL; do
             grep -q "^${symbol}=y$" .config || {
-              echo "::error::Required MTK management TX power feature is disabled: ${symbol}"
+              echo "::error::Required MTK management feature is disabled: ${symbol}"
               exit 1
             }
           done
-          echo "MTK management TX power features: enabled"
+          grep -q '^# CONFIG_MTK_TXD_MGMT_TXPWR_CTRL is not set$' .config || {
+            echo "::error::TXD management TX power must remain disabled to match the verified build."
+            exit 1
+          }
+          echo "MTK EAP and management TX power configuration: PASS"
+
           echo "--- ccache ---"
           grep -E '^CONFIG_CCACHE|^CONFIG_CCACHE_DIR' .config
       - name: Optional SSH debugging
