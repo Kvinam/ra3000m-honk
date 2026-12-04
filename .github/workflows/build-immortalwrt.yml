@@ -217,6 +217,9 @@ jobs:
             sed -i "/^${symbol}=/d" .config
             echo "$setting" >> .config
           done
+          # Match the successful RAX3000M reference: MAC repeater disabled.
+          sed -i '/^CONFIG_MTK_MAC_REPEATER_SUPPORT=/d' .config
+          echo '# CONFIG_MTK_MAC_REPEATER_SUPPORT is not set' >> .config
 
 
           # Honk requires full debug info, BTF and its TC/eBPF kernel options.
@@ -294,6 +297,11 @@ jobs:
             exit 1
           }
           echo "MTK EAP and management TX power configuration: PASS"
+          grep -q '^# CONFIG_MTK_MAC_REPEATER_SUPPORT is not set$' .config || {
+            echo "::error::MTK MAC repeater must remain disabled to match the successful RAX3000M reference configuration."
+            exit 1
+          }
+          echo "MTK MAC repeater: disabled (matches successful reference)"
 
           echo "--- ccache ---"
           grep -E '^CONFIG_CCACHE|^CONFIG_CCACHE_DIR' .config
