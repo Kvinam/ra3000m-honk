@@ -1,0 +1,5 @@
+--- a/mt_wifi/embedded/include/security/sec_cmm.h
++++ b/mt_wifi/embedded/include/security/sec_cmm.h
+@@ -14 +14 @@
+-#ifdef SUPP_SAE_SUPPORT
++#if defined(DOT11_SAE_SUPPORT) || defined(SUPP_SAE_SUPPORT)
