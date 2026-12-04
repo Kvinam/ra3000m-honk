@@ -212,7 +212,10 @@ jobs:
             CONFIG_MTK_WPA3_SUPPORT=y \
             CONFIG_MTK_WIFI_EAP_FEATURE=y \
             CONFIG_MTK_MGMT_TXPWR_CTRL=y \
-            CONFIG_MTK_DOT11R_FT_SUPPORT=y; do
+            CONFIG_MTK_DOT11R_FT_SUPPORT=y \
+            CONFIG_MTK_MAP_SUPPORT=y \
+            CONFIG_MTK_MAP_R2_VER_SUPPORT=y \
+            CONFIG_MTK_MAP_R3_VER_SUPPORT=y; do
             symbol="${setting%%=*}"
             sed -i "/^${symbol}=/d" .config
             echo "$setting" >> .config
@@ -281,6 +284,13 @@ jobs:
             exit 1
           }
           echo "MTK 802.11r FT support: enabled"
+          for symbol in CONFIG_MTK_MAP_SUPPORT CONFIG_MTK_MAP_R2_VER_SUPPORT CONFIG_MTK_MAP_R3_VER_SUPPORT; do
+            grep -q "^${symbol}=y$" .config || {
+              echo "::error::Required MTK Multi-AP feature is disabled: ${symbol}"
+              exit 1
+            }
+          done
+          echo "MTK Multi-AP MAP/R2/R3 support: enabled (provides ROUTING_TAB_SUPPORT)"
           grep -q '^CONFIG_MTK_WPA3_SUPPORT=y$' .config || {
             echo "::error::MTK WPA3/SAE support must be enabled; mt_wifi 7.6.7.3 references SAE state unconditionally."
             exit 1
