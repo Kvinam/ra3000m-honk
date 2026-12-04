@@ -209,7 +209,8 @@ jobs:
             CONFIG_MTK_WPA3_SUPPORT=y \
             CONFIG_MTK_WIFI_EAP_FEATURE=y \
             CONFIG_MTK_MGMT_TXPWR_CTRL=y \
-            CONFIG_MTK_TXD_MGMT_TXPWR_CTRL=y; do
+            CONFIG_MTK_TXD_MGMT_TXPWR_CTRL=y \
+            CONFIG_MTK_DOT11R_FT_SUPPORT=y; do
             symbol="${setting%%=*}"
             sed -i "/^${symbol}=/d" .config
             echo "$setting" >> .config
@@ -264,6 +265,11 @@ jobs:
             exit 1
           }
           echo "MTK 802.11k RRM support: enabled"
+          grep -q '^CONFIG_MTK_DOT11R_FT_SUPPORT=y$' .config || {
+            echo "::error::MTK 802.11r Fast BSS Transition support must be enabled for the pinned mt_wifi driver."
+            exit 1
+          }
+          echo "MTK 802.11r FT support: enabled"
           grep -q '^CONFIG_MTK_WPA3_SUPPORT=y$' .config || {
             echo "::error::MTK WPA3/SAE support must be enabled; mt_wifi 7.6.7.3 references SAE state unconditionally."
             exit 1
