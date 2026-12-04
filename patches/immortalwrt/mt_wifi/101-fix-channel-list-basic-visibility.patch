@@ -1,0 +1,19 @@
+--- a/mt_wifi/embedded/include/oid.h
++++ b/mt_wifi/embedded/include/oid.h
+@@ -1238,1 +1238,2 @@ struct channel_list_basic
+ };
++#define MTK_CHANNEL_LIST_BASIC_DEFINED 1
+--- a/mt_wifi/embedded/ap/ap_cfg.c
++++ b/mt_wifi/embedded/ap/ap_cfg.c
+@@ -28,1 +28,11 @@
+ #include "rt_config.h"
++#include "oid.h"
++#ifndef MTK_CHANNEL_LIST_BASIC_DEFINED
++struct channel_list_basic {
++	struct {
++		UINT8 channel;
++		UINT8 channel_idx;
++	} ChList[MAX_NUM_OF_CHANNELS];
++	UINT8 ChListNum;
++};
++#endif
