@@ -206,20 +206,17 @@ jobs:
 
           for setting in CONFIG_MTK_MT_WIFI_DRIVER_VERSION_7673=y \
             CONFIG_MTK_MT_WIFI_MT7981_20260601=y \
-            CONFIG_MTK_WPA3_SUPPORT=y; do
+            CONFIG_MTK_WPA3_SUPPORT=y \
+            CONFIG_MTK_WIFI_EAP_FEATURE=y \
+            CONFIG_MTK_MGMT_TXPWR_CTRL=y \
+            CONFIG_MTK_TXD_MGMT_TXPWR_CTRL=y; do
             symbol="${setting%%=*}"
             sed -i "/^${symbol}=/d" .config
             echo "$setting" >> .config
           done
+
           # Honk requires full debug info, BTF and its TC/eBPF kernel options.
-          sed -i \
-            -e '/^CONFIG_KERNEL_DEBUG_INFO=/d' \
-            -e '/^# CONFIG_KERNEL_DEBUG_INFO is not set$/d' \
-            -e '/^CONFIG_KERNEL_DEBUG_INFO_BTF=/d' \
-            -e '/^# CONFIG_KERNEL_DEBUG_INFO_BTF is not set$/d' \
-            -e '/^CONFIG_KERNEL_DEBUG_INFO_REDUCED=/d' \
-            -e '/^# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set$/d' \
-            .config
+          sed -i -e '/^CONFIG_KERNEL_DEBUG_INFO=/d' -e '/^# CONFIG_KERNEL_DEBUG_INFO is not set$/d' -e '/^CONFIG_KERNEL_DEBUG_INFO_BTF=/d' -e '/^# CONFIG_KERNEL_DEBUG_INFO_BTF is not set$/d' -e '/^CONFIG_KERNEL_DEBUG_INFO_REDUCED=/d' -e '/^# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set$/d' .config
           cat >> .config <<'EOF'
           CONFIG_KERNEL_DEBUG_INFO=y
           CONFIG_KERNEL_DEBUG_INFO_BTF=y
@@ -272,9 +269,15 @@ jobs:
             exit 1
           }
           echo "MTK WPA3/SAE support: enabled"
+          for symbol in CONFIG_MTK_WIFI_EAP_FEATURE CONFIG_MTK_MGMT_TXPWR_CTRL CONFIG_MTK_TXD_MGMT_TXPWR_CTRL; do
+            grep -q "^${symbol}=y$" .config || {
+              echo "::error::Required MTK management TX power feature is disabled: ${symbol}"
+              exit 1
+            }
+          done
+          echo "MTK management TX power features: enabled"
           echo "--- ccache ---"
           grep -E '^CONFIG_CCACHE|^CONFIG_CCACHE_DIR' .config
-
       - name: Optional SSH debugging
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.ssh_debug }}
         uses: mxschmitt/action-tmate@v3
