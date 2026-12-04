@@ -135,7 +135,8 @@ jobs:
           echo "Installed MTK SAE and optional routing-table compatibility patches in $MTK_WIFI_PATCH_DIR"
       - name: Verify USB modem utility package definitions
         run: |
-          set -euo pipefail          cd immortalwrt
+          set -euo pipefail
+          cd immortalwrt
           # usb-modeswitch is provided by the pinned ImmortalWrt source (package name differs from directory name).
           test -s package/utils/usbmode/Makefile
           grep -q '^define Package/usb-modeswitch$' package/utils/usbmode/Makefile
@@ -143,7 +144,6 @@ jobs:
           test -s package/feeds/packages/usbutils/Makefile
           grep -q '^define Package/usbutils$' package/feeds/packages/usbutils/Makefile
           echo 'USB modem utility package definitions: PASS'
-
 
       - name: Checkout pinned Honk source
         run: |
