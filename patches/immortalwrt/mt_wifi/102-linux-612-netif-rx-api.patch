@@ -1,0 +1,5 @@
+--- a/mt_wifi/os/linux/rt_profile.c
++++ b/mt_wifi/os/linux/rt_profile.c
+@@ -1613 +1613 @@
+-		netif_rx_ni(pOSPkt);
++		netif_rx(pOSPkt);

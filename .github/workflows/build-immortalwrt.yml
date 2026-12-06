@@ -134,7 +134,10 @@ jobs:
           grep -q '^+#if defined(DOT11_SAE_SUPPORT) || defined(SUPP_SAE_SUPPORT)$' "$MTK_WIFI_PATCH_DIR/042-fix-sae-header-include.patch"
           cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/101-fix-channel-list-basic-visibility.patch" "$MTK_WIFI_PATCH_DIR/043-fix-channel-list-basic-visibility.patch"
           grep -q '^+#ifndef MTK_CHANNEL_LIST_BASIC_DEFINED$' "$MTK_WIFI_PATCH_DIR/043-fix-channel-list-basic-visibility.patch"
-          echo "Installed MTK SAE and channel-list OID header compatibility patches in $MTK_WIFI_PATCH_DIR"
+          cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/102-linux-612-netif-rx-api.patch" "$MTK_WIFI_PATCH_DIR/044-linux-612-netif-rx-api.patch"
+          grep -q '^-.*netif_rx_ni(pOSPkt);$' "$MTK_WIFI_PATCH_DIR/044-linux-612-netif-rx-api.patch"
+          grep -q '^+.*netif_rx(pOSPkt);$' "$MTK_WIFI_PATCH_DIR/044-linux-612-netif-rx-api.patch"
+          echo "Installed MTK SAE, channel-list OID and Linux 6.12 network API compatibility patches in $MTK_WIFI_PATCH_DIR"
 
       - name: Verify USB modem utility package definitions
         run: |
