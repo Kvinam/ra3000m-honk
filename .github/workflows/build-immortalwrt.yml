@@ -225,6 +225,7 @@ jobs:
             CONFIG_MTK_PRE_CAL_TRX_SET1_SUPPORT=n \
             CONFIG_MTK_PRE_CAL_TRX_SET2_SUPPORT=n \
             CONFIG_MTK_RLM_CAL_CACHE_SUPPORT=n \
+            CONFIG_MTK_ATE_SUPPORT=n \
             CONFIG_MTK_CAL_BIN_FILE_SUPPORT=y; do
             symbol="${setting%%=*}"
             sed -i -e "/^${symbol}=/d" -e "/^# ${symbol} is not set$/d" .config
@@ -322,6 +323,11 @@ jobs:
             exit 1
           }
           echo "MTK calibration options: PRE_CAL_SET1/SET2 and RLM cache disabled; CAL_BIN_FILE enabled"
+          grep -q '^# CONFIG_MTK_ATE_SUPPORT is not set$' .config || {
+            echo "::error::MTK ATE/QA support must remain disabled on the production router build; it exposes an incomplete GET_MAX_PATH path."
+            exit 1
+          }
+          echo "MTK ATE/QA support: disabled (production router build)"
           for symbol in CONFIG_MTK_WIFI_EAP_FEATURE CONFIG_MTK_MGMT_TXPWR_CTRL; do
             grep -q "^${symbol}=y$" .config || {
               echo "::error::Required MTK management feature is disabled: ${symbol}"
