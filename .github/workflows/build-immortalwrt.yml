@@ -141,7 +141,9 @@ jobs:
           grep -q '^+#include "mac/mac_mt/fmac/mt_fmac.h"$' "$MTK_WIFI_PATCH_DIR/045-fix-mgmt-txpwr-prototype-visibility.patch"
           cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/104-fix-mgmt-txpwr-prototype-visibility-cmm-cfg.patch" "$MTK_WIFI_PATCH_DIR/046-fix-mgmt-txpwr-prototype-visibility-cmm-cfg.patch"
           grep -q '^+#include "mac/mac_mt/fmac/mt_fmac.h"$' "$MTK_WIFI_PATCH_DIR/046-fix-mgmt-txpwr-prototype-visibility-cmm-cfg.patch"
-          echo "Installed MTK SAE, channel-list OID, Linux 6.12 network API and management TX power declaration patches in $MTK_WIFI_PATCH_DIR"
+          cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/105-fix-mt7981-debug-enum-visibility.patch" "$MTK_WIFI_PATCH_DIR/047-fix-mt7981-debug-enum-visibility.patch"
+          grep -q '^+#include "mac/mac_mt/fmac/mt_fmac.h"$' "$MTK_WIFI_PATCH_DIR/047-fix-mt7981-debug-enum-visibility.patch"
+          echo "Installed MTK SAE, channel-list OID, Linux 6.12 network API management TX power and MT7981 debug enum visibility patches in $MTK_WIFI_PATCH_DIR"
 
       - name: Verify USB modem utility package definitions
         run: |
