@@ -1,0 +1,4 @@
+--- a/mt_wifi/embedded/ap/ap_cfg.c
++++ b/mt_wifi/embedded/ap/ap_cfg.c
+@@ -28,0 +29 @@
++#include "mac/mac_mt/fmac/mt_fmac.h"

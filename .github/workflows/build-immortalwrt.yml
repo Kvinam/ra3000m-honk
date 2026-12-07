@@ -137,7 +137,9 @@ jobs:
           cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/102-linux-612-netif-rx-api.patch" "$MTK_WIFI_PATCH_DIR/044-linux-612-netif-rx-api.patch"
           grep -q '^-.*netif_rx_ni(pOSPkt);$' "$MTK_WIFI_PATCH_DIR/044-linux-612-netif-rx-api.patch"
           grep -q '^+.*netif_rx(pOSPkt);$' "$MTK_WIFI_PATCH_DIR/044-linux-612-netif-rx-api.patch"
-          echo "Installed MTK SAE, channel-list OID and Linux 6.12 network API compatibility patches in $MTK_WIFI_PATCH_DIR"
+          cp "$GITHUB_WORKSPACE/patches/immortalwrt/mt_wifi/103-fix-mgmt-txpwr-prototype-visibility.patch" "$MTK_WIFI_PATCH_DIR/045-fix-mgmt-txpwr-prototype-visibility.patch"
+          grep -q '^+#include "mac/mac_mt/fmac/mt_fmac.h"$' "$MTK_WIFI_PATCH_DIR/045-fix-mgmt-txpwr-prototype-visibility.patch"
+          echo "Installed MTK SAE, channel-list OID, Linux 6.12 network API and management TX power declaration patches in $MTK_WIFI_PATCH_DIR"
 
       - name: Verify USB modem utility package definitions
         run: |
