@@ -1,0 +1,54 @@
+name: Cleanup ImmortalWrt ccache
+
+on:
+  workflow_run:
+    workflows:
+      - Build RAX3000M NAND ImmortalWrt
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    name: Retain the two newest ImmortalWrt ccache snapshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete stale ImmortalWrt ccache snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_KEY_PREFIX: immortalwrt-ccache-v1-Linux-458d2f7e9295ee3709dc4f0d5ca5fabbd4cc1863-
+        run: |
+          set -euo pipefail
+
+          mapfile -t cache_rows < <(
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100" \
+              --jq ".actions_caches[] | select(.key | startswith(\"${CACHE_KEY_PREFIX}\")) | [.id, .created_at, .key, (.size_in_bytes | tostring)] | @tsv" \
+              | sort -t $'\t' -k2,2r
+          )
+
+          echo "Matching ccache snapshots: ${#cache_rows[@]}"
+          if [ "${#cache_rows[@]}" -le 2 ]; then
+            printf '%s\n' "${cache_rows[@]}"
+            echo "No cleanup required; at most two snapshots remain."
+            exit 0
+          fi
+
+          echo "Keeping the two newest snapshots:"
+          printf '%s\n' "${cache_rows[@]:0:2}"
+
+          for row in "${cache_rows[@]:2}"; do
+            cache_id="${row%%$'\t'*}"
+            echo "Deleting stale cache ID ${cache_id}"
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${cache_id}"
+          done
+
+          echo "Remaining matching snapshots:"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/caches?per_page=100" \
+            --jq ".actions_caches[] | select(.key | startswith(\"${CACHE_KEY_PREFIX}\")) | [.id, .created_at, .key, (.size_in_bytes | tostring)] | @tsv" \
+            | sort -t $'\t' -k2,2r
