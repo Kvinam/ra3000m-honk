@@ -226,6 +226,7 @@ jobs:
             CONFIG_MTK_WIFI_EAP_FEATURE=y \
             CONFIG_MTK_MGMT_TXPWR_CTRL=y \
             CONFIG_MTK_DOT11R_FT_SUPPORT=y \
+            CONFIG_MTK_OFFCHANNEL_SCAN_FEATURE=y \
             CONFIG_MTK_MAP_SUPPORT=y \
             CONFIG_MTK_MAP_R2_VER_SUPPORT=y \
             CONFIG_MTK_MAP_R3_VER_SUPPORT=y \
@@ -303,6 +304,11 @@ jobs:
             exit 1
           }
           echo "MTK 802.11r FT support: enabled"
+          grep -q '^CONFIG_MTK_OFFCHANNEL_SCAN_FEATURE=y$' .config || {
+            echo "::error::MTK off-channel scan support is required by 802.11k RRM beacon measurement in the pinned driver."
+            exit 1
+          }
+          echo "MTK off-channel scan support: enabled (802.11k RRM beacon measurement)"
           for symbol in CONFIG_MTK_MAP_SUPPORT CONFIG_MTK_MAP_R2_VER_SUPPORT CONFIG_MTK_MAP_R3_VER_SUPPORT; do
             grep -q "^${symbol}=y$" .config || {
               echo "::error::Required MTK Multi-AP feature is disabled: ${symbol}"
