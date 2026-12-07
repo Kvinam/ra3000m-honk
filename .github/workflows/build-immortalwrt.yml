@@ -382,6 +382,10 @@ jobs:
           set -o pipefail
           cd immortalwrt
           export CCACHE_DIR="$CCACHE_DIR"
+          export CCACHE_DEBUG=1
+          export CCACHE_DEBUGLEVEL=1
+          export CCACHE_DEBUGDIR="$GITHUB_WORKSPACE/ccache-debug"
+          mkdir -p "$CCACHE_DEBUGDIR"
           ccache -M "$CCACHE_MAXSIZE"
           echo "Build jobs: $BUILD_JOBS"
           if make -j"$BUILD_JOBS" 2>&1 | tee "$GITHUB_WORKSPACE/build-parallel.log"; then
@@ -397,6 +401,8 @@ jobs:
             fi
           fi
           ccache -s -v | tee "$GITHUB_WORKSPACE/ccache-stats.txt"
+          find "$CCACHE_DEBUGDIR" -type f -name '*.ccache-log' -print0 | tar --null -T - --use-compress-program='zstd -T0 -3' -cf "$GITHUB_WORKSPACE/ccache-debug-logs.tar.zst"
+          echo "ccache debug log files: $(find "$CCACHE_DEBUGDIR" -type f -name '*.ccache-log' | wc -l)"
 
       - name: Verify NAND firmware output
         if: steps.compile.outputs.result == 'success'
@@ -447,5 +453,6 @@ jobs:
             build-serial.log
             build-verbose.log
             ccache-stats.txt
+            ccache-debug-logs.tar.zst
           if-no-files-found: warn
           retention-days: 14
