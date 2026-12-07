@@ -396,7 +396,7 @@ jobs:
               exit 1
             fi
           fi
-          ccache -s | tee "$GITHUB_WORKSPACE/ccache-stats.txt"
+          ccache -s -v | tee "$GITHUB_WORKSPACE/ccache-stats.txt"
 
       - name: Verify NAND firmware output
         if: steps.compile.outputs.result == 'success'
