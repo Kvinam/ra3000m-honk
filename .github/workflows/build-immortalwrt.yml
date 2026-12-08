@@ -371,8 +371,10 @@ jobs:
           export CCACHE_DIR="$CCACHE_DIR"
           ccache -M "$CCACHE_MAXSIZE"
           ccache -z
-          make download -j8
+          make download -j16
           find dl -size -1024c -print -delete
+          echo "Downloaded source archive count: $(find dl -type f | wc -l)"
+          du -sh dl
 
       - name: Compile firmware with fallback
         id: compile
