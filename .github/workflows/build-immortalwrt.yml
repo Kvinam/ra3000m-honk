@@ -38,7 +38,7 @@ env:
   HONK_SOURCE_REPO: https://github.com/daeuniverse/honk
   HONK_SOURCE_REF: 64848881b7304e250e7a25422f4f1d86a5975eca
   CCACHE_DIR: /home/runner/.cache/ccache
-  CCACHE_MAXSIZE: 8G
+  CCACHE_MAXSIZE: 12G
   TZ: Asia/Shanghai
 
 jobs:
